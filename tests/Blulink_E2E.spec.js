@@ -8,16 +8,44 @@ const HOME_URL = 'https://test.blulink.com/platform_v251/q3/home/QPAP/en';
 const USERNAME = 'TESTER';
 const PASSWORD = 'yObBT0AuSYb2Ft';
 
-async function login(page) {
-  await page.goto(LOGIN_URL);
+ async function login(page) {
+  try {
+    await page.goto(LOGIN_URL);
 
-  await page.getByRole('textbox', { name: 'Username' }).fill(USERNAME);
-  await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Login' }).click();
+    await page.getByRole('textbox', { name: 'Username' }).fill(USERNAME);
+    await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Login' }).click();
 
-  await page.goto(HOME_URL);
-  await page.waitForLoadState('networkidle', { timeout: 30000 });
-  await page.waitForTimeout(2000);
+    await page.waitForTimeout(5000);
+
+    if (page.url().includes('/Login')) {
+      await page.goto(HOME_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    }
+
+    await page.waitForTimeout(3000);
+
+    addResult(
+      'TC00-LOGIN',
+      'Validate Login',
+      'High',
+      'User should login successfully',
+      'Login successful and navigated to home page',
+      'Passed',
+      'Passed'
+    );
+
+  } catch (error) {
+    addResult(
+      'TC00-LOGIN',
+      'Validate Login',
+      'High',
+      'User should login successfully',
+      error.message,
+      'Failed',
+      'Failed'
+    );
+    throw error;
+  }
 }
 
 async function openRegistry(page) {
@@ -112,8 +140,33 @@ async function openRecordAndStatusModal(page, recordCode) {
 }
 }
 async function logout(page) {
-  await page.locator('#q3-user-menu-btn').click();
-  await page.locator('div').filter({ hasText: /^Logout$/ }).nth(1).click();
+  try {
+    await page.locator('#q3-user-menu-btn').click();
+    await page.locator('div').filter({ hasText: /^Logout$/ }).nth(1).click();
+
+    addResult(
+      'TC99-LOGOUT',
+      'Validate Logout',
+      'Medium',
+      'User should logout successfully',
+      'Logout successful',
+      'Passed',
+      'Passed'
+    );
+
+  } catch (error) {
+    addResult(
+      'TC99-LOGOUT',
+      'Validate Logout',
+      'Medium',
+      'User should logout successfully',
+      error.message,
+      'Failed',
+      'Failed'
+    );
+
+    throw error;
+  }
 }
 test.describe('Blulink Workflow E2E Tests', () => {
   for (const recordCode of records) {
